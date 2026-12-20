@@ -1,303 +1,496 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="FlipPlay, a curated digital entertainment catalog for anime and movies."
+    />
+    <title>FlipPlay — Anime & Movie Catalog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="./output.css" rel="stylesheet" />
+  </head>
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="FlipPlay, platform hiburan digital untuk anime, drama, manga, dan light novel.">
-  <title>FlipPlay - Entertainment Platform</title>
-  <link href="./output.css" rel="stylesheet">
-</head>
-
-<body class="bg-dark text-white antialiased">
-
-  <header class="sticky top-0 z-50 border-b border-white/10 bg-dark/90 backdrop-blur-lg">
-    <nav class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 lg:px-8">
-
-      <a href="#home" class="text-2xl font-black tracking-tight text-brand">
-        FlipPlay
-      </a>
-
-      <ul class="flex flex-wrap items-center gap-4 text-sm text-gray-300 sm:gap-6">
-        <li><a href="#home" class="transition hover:text-brand scroll-smooth">Home</a></li>
-        <li><a href="#explore" class="transition hover:text-brand scroll-smooth">Explore</a></li>
-        <li><a href="#about" class="transition hover:text-brand scroll-smooth">About</a></li>
-        <li><a href="#contact" class="transition hover:text-brand scroll-smooth">Contact</a></li>
-      </ul>
-
-      <a href="#explore" class="rounded-full bg-brand px-5 py-2.5 text-sm font-semibold transition hover:opacity-80">
-        Explore Now
-      </a>
-    </nav>
-  </header>
-
-  <main>
-    <section id="home" class="relative isolate overflow-hidden">
-      <div class="absolute inset-0 -z-10 bg-gradient-to-br from-purple-950 via-dark to-dark"></div>
-      <div class="absolute -right-32 top-10 -z-10 h-80 w-80 rounded-full bg-brand/20 blur-3xl"></div>
-
-      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:grid-cols-2 md:py-28 lg:px-8">
-
-        <div>
-          <span class="inline-flex rounded-full border border-brand/30 bg-brand/10 px-4 py-2 text-xs font-semibold tracking-widest text-purple-300">
-            YOUR ULTIMATE ENTERTAINMENT
-          </span>
-
-          <h1 class="mt-6 text-5xl font-black leading-tight tracking-tight sm:text-6xl lg:text-7xl">
-            One Place,
-            <span class="text-brand">Endless</span>
-            Stories.
-          </h1>
-
-          <p class="mt-6 max-w-lg leading-relaxed text-gray-400">
-            Dunia hiburan tanpa batas. Nikmati anime, drama,
-            manga, dan light novel favoritmu dalam satu platform.
-          </p>
-
-          <div class="mt-9 flex flex-wrap gap-4">
-            <a href="#explore"
-              class="rounded-full bg-brand px-7 py-3.5 font-semibold transition hover:-translate-y-1 hover:opacity-80">
-              Explore Collection
-            </a>
-
-            <a href="#about"
-              class="rounded-full border border-white/20 px-7 py-3.5 font-semibold transition hover:bg-white/10">
-              Learn More
-            </a>
-          </div>
-
-          <div class="mt-12 flex flex-wrap gap-8">
-            <div>
-              <p class="text-2xl font-bold">4+</p>
-              <p class="text-sm text-gray-400">Categories</p>
-            </div>
-            <div>
-              <p class="text-2xl font-bold">∞</p>
-              <p class="text-sm text-gray-400">Stories</p>
-            </div>
-            <div>
-              <p class="text-2xl font-bold">1</p>
-              <p class="text-sm text-gray-400">Platform</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="relative mx-auto w-full max-w-lg">
-          <div class="absolute inset-0 rounded-3xl bg-brand/20 blur-3xl"></div>
-          <img
-            src="https://images.unsplash.com/photo-1665042099439-39d93c1117e6?q=80&w=1156&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-            alt="Ilustrasi anime"
-            class="relative aspect-[4/3] w-full rounded-3xl border border-white/10 object-cover shadow-2xl"
-          >
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="explore" class="mx-auto max-w-7xl px-5 py-20 lg:px-8">
-
-      <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p class="text-sm font-bold uppercase tracking-widest text-brand">Explore</p>
-          <h2 class="mt-3 text-3xl font-bold sm:text-4xl">
-            Explore Your Universe
-          </h2>
-          <p class="mt-3 text-gray-400">
-            Temukan berbagai cerita dalam satu tempat.
-          </p>
-        </div>
-
-        <a href="#contact" class="text-sm font-semibold text-brand hover:opacity-80">
-          Discover More
+  <body class="bg-dark text-zinc-100 antialiased">
+    <!-- NAVBAR -->
+    <header
+      class="sticky top-0 z-50 border-b border-white/[0.08] bg-dark/85 backdrop-blur-md"
+    >
+      <nav
+        class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8"
+      >
+        <a
+          href="#home"
+          class="text-xl font-extrabold tracking-tight text-white transition hover:opacity-90 sm:text-2xl"
+        >
+          Flip<span class="text-brand-light">Play</span>
         </a>
-      </div>
 
-      <div class="mb-6">
-        <h2 class="text-lg font-bold text-white mb-3">
-          Choose Media
-        </h2>
-
-        <div class="flex gap-3">
-          <button
-            class="media-btn bg-brand px-4 py-2 rounded-lg text-white"
-            data-type="anime"
+        <!-- Mobile Hamburger Button -->
+        <button
+          type="button"
+          id="menuToggle"
+          aria-label="Toggle navigation"
+          aria-controls="navMenu"
+          aria-expanded="false"
+          class="flex h-10 w-10 items-center justify-center rounded-md border border-white/10 text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.06] lg:hidden"
+        >
+          <svg
+            class="h-5 w-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
           >
-            Anime
-          </button>
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
 
-          <button
-            class="media-btn border border-white/10 px-4 py-2 rounded-lg text-white"
-            data-type="manga"
+        <!-- Navigation Menu -->
+        <div
+          id="navMenu"
+          class="hidden w-full flex-col gap-4 border-t border-white/[0.08] pt-4 lg:flex lg:w-auto lg:flex-1 lg:flex-row lg:items-center lg:border-0 lg:pt-0"
+        >
+          <ul
+            class="flex flex-col gap-1 text-sm font-medium text-zinc-300 lg:flex-1 lg:flex-row lg:items-center lg:justify-center lg:gap-7"
           >
-            Manga
-          </button>
+            <li>
+              <a
+                href="#home"
+                class="block rounded-md px-2 py-2 transition hover:text-white lg:px-0 lg:py-1"
+              >
+                Home
+              </a>
+            </li>
 
-          <button
-            class="media-btn border border-white/10 px-4 py-2 rounded-lg text-white"
-            data-type="drama"
+            <li>
+              <a
+                href="#explore"
+                class="block rounded-md px-2 py-2 transition hover:text-white lg:px-0 lg:py-1"
+              >
+                Explore
+              </a>
+            </li>
+
+            <li>
+              <a
+                href="#about"
+                class="block rounded-md px-2 py-2 transition hover:text-white lg:px-0 lg:py-1"
+              >
+                About
+              </a>
+            </li>
+
+            <li>
+              <a
+                href="#contact"
+                class="block rounded-md px-2 py-2 transition hover:text-white lg:px-0 lg:py-1"
+              >
+                Contact
+              </a>
+            </li>
+
+            <li id="creatorMenu" class="hidden">
+              <a
+                href="./creator-studio.html"
+                class="block whitespace-nowrap rounded-md px-2 py-2 font-semibold text-brand-light transition hover:text-white lg:px-0 lg:py-1"
+              >
+                Creator Studio
+              </a>
+            </li>
+          </ul>
+
+          <!-- Authentication Menu -->
+          <div
+            id="authMenu"
+            class="flex flex-col gap-2.5 border-t border-white/[0.08] pt-4 text-sm sm:flex-row sm:items-center lg:border-0 lg:pt-0"
           >
-            Drama
-          </button>
+            <a
+              href="./login.html"
+              class="rounded-md px-3.5 py-2 text-center font-medium text-zinc-300 transition hover:text-white"
+            >
+              Sign in
+            </a>
+
+            <a
+              href="./register.html"
+              class="rounded-md bg-brand px-4 py-2 text-center text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-brand-light"
+            >
+              Register
+            </a>
+          </div>
         </div>
-      </div>
+      </nav>
+    </header>
 
-      <div class="mb-8 space-y-4">
-        <div class="relative">
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="Search..."
-            class="w-full max-w-md rounded-xl border border-white/10 bg-surface px-4 py-3 text-white outline-none focus:border-brand"
+    <main>
+      <!-- HERO SECTION -->
+      <section
+        id="home"
+        class="relative isolate flex min-h-[540px] scroll-mt-20 items-center overflow-hidden sm:min-h-[600px] lg:min-h-[680px]"
+      >
+        <!-- Full-bleed Cinematic Backdrop -->
+        <img
+          src="https://images.unsplash.com/photo-1665042099439-39d93c1117e6?q=80&w=1600&auto=format&fit=crop"
+          alt=""
+          aria-hidden="true"
+          class="absolute inset-0 -z-20 h-full w-full object-cover object-center sm:object-right"
+        />
+        <div class="hero-vignette absolute inset-0 -z-10"></div>
+
+        <div class="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+          <div class="max-w-xl">
+            <h1
+              class="text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
+            >
+              Cinema &amp; Anime
+              <span class="text-brand-light">Curated</span>
+            </h1>
+
+            <p
+              class="mt-5 max-w-lg text-base leading-relaxed text-zinc-300 sm:text-lg"
+            >
+              Discover ratings, genres, episode counts, and runtimes across a
+              focused catalog of anime series and feature films.
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#explore"
+                class="inline-flex items-center justify-center rounded-md bg-brand px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-brand-light"
+              >
+                Explore Catalog
+              </a>
+
+              <a
+                href="#about"
+                class="inline-flex items-center justify-center rounded-md border border-white/25 bg-dark/40 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:border-white/50 hover:bg-white/10"
+              >
+                About FlipPlay
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPLORE CATALOG SECTION -->
+      <section
+        id="explore"
+        class="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20 lg:px-8"
+      >
+        <div
+          class="flex flex-col gap-6 border-b border-white/[0.08] pb-8 lg:flex-row lg:items-end lg:justify-between"
+        >
+          <div>
+            <p
+              class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-light"
+            >
+              Catalog
+            </p>
+            <h2
+              class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl"
+            >
+              Explore Titles
+            </h2>
+          </div>
+
+          <!-- Search & Type Controls -->
+          <div
+            class="flex flex-col gap-3 sm:flex-row sm:items-center lg:justify-end"
           >
+            <!-- Media Type Switcher -->
+            <div
+              class="inline-flex w-full rounded-md border border-white/10 bg-surface p-1 sm:w-auto"
+              role="group"
+              aria-label="Filter by media type"
+            >
+              <button
+                type="button"
+                class="media-btn flex-1 rounded px-3.5 py-1.5 text-sm font-medium text-white bg-brand transition sm:flex-none"
+                data-type="all"
+              >
+                All
+              </button>
+
+              <button
+                type="button"
+                class="media-btn flex-1 rounded px-3.5 py-1.5 text-sm font-medium text-zinc-400 transition hover:text-white sm:flex-none"
+                data-type="anime"
+              >
+                Anime
+              </button>
+
+              <button
+                type="button"
+                class="media-btn flex-1 rounded px-3.5 py-1.5 text-sm font-medium text-zinc-400 transition hover:text-white sm:flex-none"
+                data-type="movie"
+              >
+                Movie
+              </button>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative w-full sm:w-64 lg:w-72">
+              <svg
+                class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="9" r="5.5"></circle>
+                <path d="m13.5 13.5 3 3" stroke-linecap="round"></path>
+              </svg>
+              <input
+                id="searchInput"
+                type="search"
+                aria-label="Search media by title"
+                placeholder="Search title..."
+                class="w-full rounded-md border border-white/10 bg-surface py-2 pl-10 pr-3.5 text-sm text-white outline-none transition placeholder:text-zinc-500 focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+              />
+            </div>
+          </div>
         </div>
 
-        <div class="flex flex-wrap gap-3">
+        <!-- Secondary Rating / Episode Filters -->
+        <div
+          class="mt-6 flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filter by rating or episodes"
+        >
           <button
-            class="aura-btn rounded-full bg-brand px-5 py-2 text-sm font-semibold"
+            type="button"
+            class="aura-btn rounded-md bg-brand px-3.5 py-1.5 text-xs font-medium text-white transition"
             data-aura="all"
           >
-            Semua
+            All Ratings
           </button>
 
           <button
-            class="aura-btn rounded-full border border-white/10 px-5 py-2 text-sm font-semibold hover:bg-white/10"
+            type="button"
+            class="aura-btn rounded-md border border-white/10 bg-surface px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
             data-aura="high-energy"
           >
-            Rating tinggi
+            Top Rated (8.0+)
           </button>
 
           <button
-            class="aura-btn rounded-full border border-white/10 px-5 py-2 text-sm font-semibold hover:bg-white/10"
+            type="button"
+            class="aura-btn rounded-md border border-white/10 bg-surface px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
             data-aura="melancholy"
           >
-            Rating lebih rendah
+            Under 7.5
           </button>
 
           <button
-            class="aura-btn rounded-full border border-white/10 px-5 py-2 text-sm font-semibold hover:bg-white/10"
+            type="button"
+            class="aura-btn rounded-md border border-white/10 bg-surface px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-white/20 hover:text-white"
             data-aura="binge"
           >
-            Banyak episode
+            12+ Episodes
           </button>
         </div>
 
-      </div>
+        <!-- Loading, Error & Empty States -->
+        <div id="loading" class="py-16 text-center text-sm text-zinc-400">
+          <span
+            class="mx-auto mb-3 block h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-brand-light"
+            aria-hidden="true"
+          ></span>
+          Loading catalog...
+        </div>
 
-      <p id="loading" class="mb-6 text-center text-gray-400">
-        Loading data...
-      </p>
-
-      <p id="errorMessage" class="mb-6 hidden text-center text-red-400">
-        Gagal mengambil data.
-      </p>
-
-      <p id="noResult" class="mb-6 hidden text-center text-gray-400">
-        No results found.
-      </p>
-
-      <!-- CARDS -->
-      <div id="content-card" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      </div>
-    </section>
-
-    <!-- ABOUT SECTION -->
-    <section id="about" class="border-y border-white/10 bg-surface/60 px-5 py-20">
-      <div class="mx-auto max-w-4xl text-center">
-        <p class="text-sm font-bold uppercase tracking-widest text-brand">
-          About FlipPlay
+        <p
+          id="errorMessage"
+          role="alert"
+          class="mt-8 hidden rounded-lg border border-red-500/25 bg-red-500/10 px-4 py-3 text-center text-sm text-red-300"
+        >
+          Failed to load catalog.
         </p>
 
-        <h2 class="mt-3 text-3xl font-bold sm:text-4xl">
-          Everything You Love, In One Place.
-        </h2>
-
-        <p class="mx-auto mt-5 max-w-2xl leading-relaxed text-gray-400">
-          FlipPlay hadir sebagai konsep platform hiburan digital
-          yang menyatukan streaming dan membaca dalam satu pengalaman.
-          Temukan anime, drama, manga, dan light novel dengan lebih mudah.
+        <p
+          id="noResult"
+          class="hidden py-16 text-center text-sm text-zinc-400"
+        >
+          No titles match your current search or filter.
         </p>
-      </div>
-    </section>
 
-    <!-- CONTACT SECTION -->
-    <section id="contact" class="mx-auto max-w-3xl px-5 py-20">
+        <!-- Media Cards Grid -->
+        <div
+          id="content-card"
+          class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 lg:gap-6"
+        ></div>
+      </section>
 
-      <!-- CONTACT HEADING -->
-      <div class="mb-10 text-center">
-        <p class="text-sm font-bold uppercase tracking-widest text-brand">
-          Get In Touch
-        </p>
-        <h2 class="mt-3 text-3xl font-bold sm:text-4xl">Let's Talk!</h2>
-        <p class="mt-3 text-gray-400">
-          Punya pertanyaan atau saran? Kirim pesan kepada kami.
-        </p>
-      </div>
+      <!-- ABOUT SECTION -->
+      <section
+        id="about"
+        class="scroll-mt-20 border-t border-white/[0.08] bg-surface/50 px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+      >
+        <div
+          class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-12 lg:items-start"
+        >
+          <div class="lg:col-span-5">
+            <p
+              class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-light"
+            >
+              About
+            </p>
+            <h2
+              class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl"
+            >
+              Built for focused discovery.
+            </h2>
+          </div>
 
-      <!-- CONTACT FORM -->
-      <form action="#" method="post" class="space-y-5 rounded-2xl border border-white/10 bg-surface p-6 sm:p-8">
+          <div class="space-y-4 text-sm leading-relaxed text-zinc-400 sm:text-base lg:col-span-7">
+            <p>
+              FlipPlay brings anime series and feature movies into one clean,
+              searchable catalog. Every title highlights clear metadata—from
+              genre and ratings to episode counts and runtimes—without visual
+              clutter.
+            </p>
+            <p>
+              Verified creators can publish, update, and manage their catalog
+              entries directly through Creator Studio with instant poster
+              uploads.
+            </p>
+          </div>
+        </div>
+      </section>
 
-        <div>
-          <label for="name" class="mb-2 block text-sm font-medium">Nama</label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            placeholder="Masukkan nama kamu"
-            required
-            class="w-full rounded-xl border border-white/10 bg-dark px-4 py-3 outline-none transition placeholder:text-gray-600 focus:border-brand"
+      <!-- CONTACT SECTION -->
+      <section
+        id="contact"
+        class="scroll-mt-20 border-t border-white/[0.08] px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+      >
+        <div class="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12">
+          <div class="lg:col-span-5">
+            <p
+              class="text-xs font-semibold uppercase tracking-[0.2em] text-brand-light"
+            >
+              Contact
+            </p>
+            <h2
+              class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl"
+            >
+              Get in touch.
+            </h2>
+            <p class="mt-3 max-w-md text-sm leading-relaxed text-zinc-400 sm:text-base">
+              Have feedback on the catalog or suggestions for FlipPlay? Send us
+              a note and our team will review it.
+            </p>
+          </div>
+
+          <form
+            action="#"
+            method="post"
+            class="space-y-4 rounded-xl border border-white/[0.08] bg-surface p-5 sm:p-7 lg:col-span-7"
           >
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  for="name"
+                  class="mb-1.5 block text-xs font-medium text-zinc-300"
+                >
+                  Name
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder="Your name"
+                  required
+                  class="w-full rounded-md border border-white/10 bg-dark px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="email"
+                  class="mb-1.5 block text-xs font-medium text-zinc-300"
+                >
+                  Email
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="name@example.com"
+                  required
+                  class="w-full rounded-md border border-white/10 bg-dark px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="message"
+                class="mb-1.5 block text-xs font-medium text-zinc-300"
+              >
+                Message
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                rows="4"
+                placeholder="Write your message..."
+                required
+                class="w-full resize-y rounded-md border border-white/10 bg-dark px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+              ></textarea>
+            </div>
+
+            <div class="flex justify-end pt-1">
+              <button
+                type="submit"
+                class="w-full rounded-md bg-brand px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-brand-light sm:w-auto"
+              >
+                Send Message
+              </button>
+            </div>
+          </form>
         </div>
+      </section>
+    </main>
 
-        <div>
-          <label for="email" class="mb-2 block text-sm font-medium">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="nama@email.com"
-            required
-            class="w-full rounded-xl border border-white/10 bg-dark px-4 py-3 outline-none transition placeholder:text-gray-600 focus:border-brand"
-          >
-        </div>
+    <!-- FOOTER -->
+    <footer class="border-t border-white/[0.08] bg-dark px-4 py-8 sm:px-6 lg:px-8">
+      <div
+        class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row"
+      >
+        <a
+          href="#home"
+          class="text-lg font-extrabold tracking-tight text-white"
+        >
+          Flip<span class="text-brand-light">Play</span>
+        </a>
 
-        <div>
-          <label for="message" class="mb-2 block text-sm font-medium">Pesan</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="4"
-            placeholder="Tuliskan pesan kamu..."
-            required
-            class="w-full resize-y rounded-xl border border-white/10 bg-dark px-4 py-3 outline-none transition placeholder:text-gray-600 focus:border-brand"
-          ></textarea>
-        </div>
+        <p class="text-center text-xs text-zinc-500">
+          &copy; 2026 FlipPlay. All rights reserved.
+        </p>
 
-        <button type="submit" class="w-full rounded-xl bg-brand px-6 py-3.5 font-semibold transition hover:opacity-80">
-          Send Message
-        </button>
-      </form>
-    </section>
+        <a
+          href="#home"
+          class="text-xs font-medium text-zinc-400 transition hover:text-white"
+        >
+          Back to top
+        </a>
+      </div>
+    </footer>
 
-  </main>
-
-  <footer class="border-t border-white/10 bg-surface px-5 py-8">
-    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 sm:flex-row">
-
-      <a href="#home" class="text-xl font-black text-brand">
-        FlipPlay
-      </a>
-
-      <p class="text-center text-sm text-gray-500">
-        © 2026 FlipPlay. All rights reserved.
-      </p>
-
-      <a href="#home" class="text-sm text-gray-400 transition hover:text-brand">
-        Back to top
-      </a>
-
-    </div>
-  </footer>
-
-  <script src="./script.js"></script>
-</body>
+    <!-- JAVASCRIPT -->
+    <script src="./auth.js"></script>
+    <script src="./api.js"></script>
+    <script src="./navbar.js"></script>
+    <script src="./script.js"></script>
+  </body>
 </html>

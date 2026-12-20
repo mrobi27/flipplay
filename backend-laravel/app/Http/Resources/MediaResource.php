@@ -17,6 +17,9 @@ class MediaResource extends JsonResource
             'rating' => $this->rating,
             'episodes' => $this->episodes,
             'duration' => $this->duration,
+            'thumbnail' => $this->thumbnail
+                ? asset('storage/' . $this->thumbnail)
+                : null,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
 

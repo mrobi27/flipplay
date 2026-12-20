@@ -29,6 +29,7 @@ class StoreMediaRequest extends FormRequest
             'rating' => 'required|numeric|min:0|max:10',
             'episodes' => 'nullable|integer|min:1|required_if:type,anime',
             'duration' => 'nullable|integer|min:1|required_if:type,movie',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 }

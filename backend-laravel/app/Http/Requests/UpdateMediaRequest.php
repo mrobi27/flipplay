@@ -37,6 +37,7 @@ class UpdateMediaRequest extends FormRequest
             'rating' => 'sometimes|required|numeric|min:0|max:10',
             'episodes' => 'nullable|integer|min:1',
             'duration' => 'nullable|integer|min:1',
+            'thumbnail' => 'sometimes|nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 }

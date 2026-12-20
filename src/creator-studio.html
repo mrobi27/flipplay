@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Creator Studio — FlipPlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="./output.css" rel="stylesheet" />
+  </head>
+
+  <body class="bg-dark text-zinc-100 antialiased">
+    <!-- Top Studio Header -->
+    <header
+      class="sticky top-0 z-40 border-b border-white/[0.08] bg-dark/90 backdrop-blur-md"
+    >
+      <nav
+        class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8"
+      >
+        <div class="flex items-center gap-3">
+          <a
+            href="./index.html"
+            class="text-xl font-extrabold tracking-tight text-white transition hover:opacity-90"
+          >
+            Flip<span class="text-brand-light">Play</span>
+          </a>
+          <span class="h-4 w-px bg-white/15" aria-hidden="true"></span>
+          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            Creator Studio
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 sm:gap-4">
+          <a
+            href="./index.html"
+            class="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition hover:text-white sm:text-sm"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path
+                d="M12.5 5 7.5 10l5 5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            <span>Back to home</span>
+          </a>
+
+          <div
+            id="studioAccount"
+            class="hidden items-center gap-2.5 border-l border-white/10 pl-3 sm:pl-4"
+          >
+            <span
+              id="studioUserAvatar"
+              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand/20 text-xs font-semibold text-brand-light ring-1 ring-brand/40"
+            ></span>
+            <span
+              id="studioUserName"
+              class="hidden max-w-32 truncate text-sm font-medium text-zinc-200 sm:inline"
+            ></span>
+            <button
+              type="button"
+              id="studioLogoutButton"
+              class="rounded-md border border-white/10 px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <!-- Access / Route Guard Status -->
+      <div
+        id="accessMessage"
+        role="status"
+        class="mx-auto max-w-md rounded-xl border border-white/[0.08] bg-surface px-6 py-10 text-center text-sm text-zinc-400"
+      >
+        Checking access...
+      </div>
+
+      <!-- Studio Dashboard Content -->
+      <section id="studioContent" class="hidden">
+        <!-- Header Row -->
+        <div
+          class="flex flex-col gap-4 border-b border-white/[0.08] pb-6 sm:flex-row sm:items-end sm:justify-between"
+        >
+          <div>
+            <div class="flex items-center gap-3">
+              <h1
+                class="text-2xl font-bold tracking-tight text-white sm:text-3xl"
+              >
+                Media Catalog
+              </h1>
+              <span
+                id="mediaCount"
+                class="rounded-md border border-white/10 bg-surface px-2.5 py-0.5 text-xs font-medium tabular-nums text-zinc-400"
+              ></span>
+            </div>
+            <p class="mt-1.5 text-sm text-zinc-400">
+              Publish, edit, and manage anime and movie titles on FlipPlay.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            id="addMediaButton"
+            class="inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M10 4.5v11M4.5 10h11" stroke-linecap="round"></path>
+            </svg>
+            <span>Add Media</span>
+          </button>
+        </div>
+
+        <!-- Inline Alert Banner -->
+        <div
+          id="studioAlert"
+          role="alert"
+          class="mt-6 hidden items-center justify-between gap-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300"
+        >
+          <span id="studioAlertText"></span>
+          <button
+            type="button"
+            id="dismissStudioAlert"
+            class="shrink-0 text-xs font-medium text-red-200 hover:text-white"
+          >
+            Dismiss
+          </button>
+        </div>
+
+        <!-- Create / Edit Media Form Panel -->
+        <div
+          id="mediaFormPanel"
+          class="mt-6 hidden rounded-xl border border-white/10 bg-surface p-5 sm:p-7"
+        >
+          <div
+            class="flex items-center justify-between gap-4 border-b border-white/[0.08] pb-4"
+          >
+            <div>
+              <h2
+                id="mediaFormTitle"
+                class="text-lg font-bold tracking-tight text-white"
+              >
+                Add media
+              </h2>
+              <p class="mt-0.5 text-xs text-zinc-400">
+                Fill in the details below and optionally upload a 2:3 poster
+                thumbnail.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              id="closeMediaButton"
+              aria-label="Close form"
+              class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/10 text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+            >
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round"></path>
+              </svg>
+            </button>
+          </div>
+
+          <form
+            id="mediaForm"
+            method="post"
+            class="mt-6 space-y-5"
+            novalidate
+          >
+            <div class="grid gap-6 lg:grid-cols-12">
+              <!-- Left Column: Metadata Inputs -->
+              <div class="space-y-2.5 lg:col-span-8">
+                <!-- Title -->
+                <div>
+                  <label
+                    for="title"
+                    class="mb-1.5 block text-xs font-medium text-zinc-300"
+                  >
+                    Title
+                  </label>
+
+                  <input
+                    id="title"
+                    name="title"
+                    type="text"
+                    placeholder="Enter media title"
+                    maxlength="255"
+                    class="w-full rounded-md border border-white/10 bg-dark px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+                  />
+
+                  <p
+                    id="titleError"
+                    class="mt-1 min-h-5 text-xs leading-5 text-red-400"
+                  ></p>
+                </div>
+
+                <div class="grid gap-x-4 gap-y-2.5 sm:grid-cols-2">
+                  <!-- Type -->
+                  <div>
+                    <label
+                      for="type"
+                      class="mb-1.5 block text-xs font-medium text-zinc-300"
+                    >
+                      Type
+                    </label>
+
+                    <select
+                      id="type"
+                      name="type"
+                      class="w-full rounded-md border border-white/10 bg-dark px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+                    >
+                      <option value="anime">Anime</option>
+                      <option value="movie">Movie</option>
+                    </select>
+
+                    <p
+                      id="typeError"
+                      class="mt-1 min-h-5 text-xs leading-5 text-red-400"
+                    ></p>
+                  </div>
+
+                  <!-- Genre -->
+                  <div>
+                    <label
+                      for="genre"
+                      class="mb-1.5 block text-xs font-medium text-zinc-300"
+                    >
+                      Genre
+                    </label>
+
+                    <input
+                      id="genre"
+                      name="genre"
+                      type="text"
+                      placeholder="Action, Fantasy"
+                      maxlength="100"
+                      class="w-full rounded-md border border-white/10 bg-dark px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+                    />
+
+                    <p
+                      id="genreError"
+                      class="mt-1 min-h-5 text-xs leading-5 text-red-400"
+                    ></p>
+                  </div>
+
+                  <!-- Rating -->
+                  <div>
+                    <label
+                      for="rating"
+                      class="mb-1.5 block text-xs font-medium text-zinc-300"
+                    >
+                      Rating (0 – 10)
+                    </label>
+
+                    <input
+                      id="rating"
+                      name="rating"
+                      type="number"
+                      min="0"
+                      max="10"
+                      step="0.1"
+                      placeholder="e.g. 8.5"
+                      class="w-full rounded-md border border-white/10 bg-dark px-3.5 py-2.5 text-sm tabular-nums text-white outline-none transition placeholder:text-zinc-600 focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+                    />
+
+                    <p
+                      id="ratingError"
+                      class="mt-1 min-h-5 text-xs leading-5 text-red-400"
+                    ></p>
+                  </div>
+
+                  <!-- Episodes -->
+                  <div id="episodesField">
+                    <label
+                      for="episodes"
+                      class="mb-1.5 block text-xs font-medium text-zinc-300"
+                    >
+                      Episodes
+                    </label>
+
+                    <input
+                      id="episodes"
+                      name="episodes"
+                      type="number"
+                      min="1"
+                      placeholder="Number of episodes"
+                      class="w-full rounded-md border border-white/10 bg-dark px-3.5 py-2.5 text-sm tabular-nums text-white outline-none transition placeholder:text-zinc-600 focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+                    />
+
+                    <p
+                      id="episodesError"
+                      class="mt-1 min-h-5 text-xs leading-5 text-red-400"
+                    ></p>
+                  </div>
+
+                  <!-- Duration -->
+                  <div id="durationField" class="hidden">
+                    <label
+                      for="duration"
+                      class="mb-1.5 block text-xs font-medium text-zinc-300"
+                    >
+                      Duration (minutes)
+                    </label>
+
+                    <input
+                      id="duration"
+                      name="duration"
+                      type="number"
+                      min="1"
+                      placeholder="Duration in minutes"
+                      disabled
+                      class="w-full rounded-md border border-white/10 bg-dark px-3.5 py-2.5 text-sm tabular-nums text-white outline-none transition placeholder:text-zinc-600 focus:border-brand-light focus:ring-2 focus:ring-brand/20"
+                    />
+
+                    <p
+                      id="durationError"
+                      class="mt-1 min-h-5 text-xs leading-5 text-red-400"
+                    ></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Thumbnail Upload & Preview -->
+              <div class="flex flex-col lg:col-span-4">
+                <label
+                  for="thumbnail"
+                  class="mb-1.5 block text-xs font-medium text-zinc-300"
+                >
+                  Poster Thumbnail
+                </label>
+
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start lg:flex-col">
+                  <!-- 2:3 Preview Box -->
+                  <div
+                    id="thumbnailPreviewBox"
+                    class="relative flex aspect-[2/3] w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-white/15 bg-dark lg:w-36"
+                  >
+                    <img
+                      id="thumbnailPreview"
+                      src=""
+                      alt="Thumbnail preview"
+                      class="hidden h-full w-full object-cover"
+                    />
+                    <div
+                      id="thumbnailPlaceholder"
+                      class="flex flex-col items-center justify-center gap-1.5 px-3 text-center text-zinc-500"
+                    >
+                      <svg
+                        class="h-6 w-6 opacity-60"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <circle cx="8.5" cy="9.5" r="1.5"></circle>
+                        <path
+                          d="m21 15-4.5-4.5a1.5 1.5 0 0 0-2.12 0L6 19"
+                        ></path>
+                      </svg>
+                      <span class="text-[11px] font-medium">2:3 Poster</span>
+                    </div>
+                  </div>
+
+                  <!-- File Input -->
+                  <div class="min-w-0 flex-1">
+                    <input
+                      id="thumbnail"
+                      name="thumbnail"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      class="block w-full cursor-pointer rounded-md border border-white/10 bg-dark text-xs text-zinc-300 file:mr-3 file:cursor-pointer file:border-0 file:border-r file:border-white/10 file:bg-surface-elevated file:px-3 file:py-2 file:text-xs file:font-medium file:text-zinc-200 hover:file:bg-white/10"
+                    />
+
+                    <p class="mt-2 text-xs text-zinc-500">
+                      JPG, JPEG, PNG, or WEBP up to 2 MB.
+                    </p>
+
+                    <p
+                      id="thumbnailError"
+                      class="mt-1 min-h-5 text-xs leading-5 text-red-400"
+                    ></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Message & Submit Footer -->
+            <div
+              class="flex flex-col gap-3 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p
+                id="mediaFormMessage"
+                role="alert"
+                class="min-h-5 text-xs leading-5 text-red-400"
+              ></p>
+
+              <div class="flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  id="cancelMediaButton"
+                  class="rounded-md border border-white/10 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  id="saveMediaButton"
+                  class="rounded-md bg-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Save media
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Media Table -->
+        <div
+          class="mt-6 overflow-x-auto rounded-xl border border-white/[0.08] bg-surface"
+        >
+          <table class="w-full border-collapse text-left text-sm">
+            <thead
+              class="border-b border-white/[0.08] bg-dark/60 text-xs font-semibold uppercase tracking-wider text-zinc-400"
+            >
+              <tr>
+                <th class="px-4 py-3.5 sm:px-5">Media</th>
+                <th class="hidden px-4 py-3.5 sm:table-cell sm:px-5">Type</th>
+                <th class="hidden px-4 py-3.5 md:table-cell md:px-5">Genre</th>
+                <th class="hidden px-4 py-3.5 sm:table-cell sm:px-5">Rating</th>
+                <th class="px-4 py-3.5 text-right sm:px-5">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="mediaTable" class="divide-y divide-white/[0.06]"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Delete Confirmation Dialog -->
+    <dialog
+      id="deleteConfirmDialog"
+      aria-labelledby="deleteDialogTitle"
+      aria-describedby="deleteDialogDescription"
+      class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-white/10 bg-surface-elevated p-0 text-zinc-100 shadow-2xl"
+    >
+      <div class="p-6">
+        <div class="flex items-start gap-3.5">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-red-500/25 bg-red-500/10 text-red-400"
+          >
+            <svg
+              class="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </div>
+
+          <div class="min-w-0">
+            <h3
+              id="deleteDialogTitle"
+              class="text-base font-bold text-white"
+            >
+              Delete media
+            </h3>
+            <p
+              id="deleteDialogDescription"
+              class="mt-1.5 text-sm leading-relaxed text-zinc-400"
+            ></p>
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            id="cancelDeleteButton"
+            class="rounded-md border border-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-zinc-300 transition hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            id="confirmDeleteButton"
+            class="rounded-md bg-red-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-red-500"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="./auth.js"></script>
+    <script src="./api.js"></script>
+    <script src="./creator-studio.js"></script>
+  </body>
+</html>

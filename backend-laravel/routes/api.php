@@ -2,21 +2,43 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\AuthController;
 
-Route::apiResource('media', MediaController::class);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
 
-Route::post(
-    '/users/{user}/media/{medium}',
-    [MediaController::class, 'addToCollection']
-);
+Route::get('/media', [MediaController::class, 'index']);
+Route::get('/media/{medium}', [MediaController::class, 'show']);
 
-Route::delete(
-    '/users/{user}/media/{medium}',
-    [MediaController::class, 'removeFromCollection']
-);
+Route::middleware('jwt.auth')->group(function () {
+    Route::get('/me', function () {
+        return response()->json([
+            'user' => auth()->guard('api')->user(),
+        ]);
+    });
 
+    Route::post('/logout', [AuthController::class, 'logout']);
 
-Route::get(
-    '/users/{user}/collection',
-    [MediaController::class, 'userCollection']
-);
+    Route::middleware('creator')->group(function () {
+        Route::post('/media', [MediaController::class, 'store']);
+        Route::put('/media/{medium}', [MediaController::class, 'update']);
+        Route::patch('/media/{medium}', [MediaController::class, 'update']);
+        Route::delete('/media/{medium}', [MediaController::class, 'destroy']);
+        Route::get('/creator/media', [MediaController::class, 'myMedia']);
+    });
+
+    Route::post(
+        '/users/{user}/media/{medium}',
+        [MediaController::class, 'addToCollection']
+    );
+
+    Route::delete(
+        '/users/{user}/media/{medium}',
+        [MediaController::class, 'removeFromCollection']
+    );
+
+    Route::get(
+        '/users/{user}/collection',
+        [MediaController::class, 'userCollection']
+    );
+});
