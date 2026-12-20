@@ -65,6 +65,7 @@ flipplay/
 │   ├── routes/api.php             # Definisi seluruh endpoint REST API
 │   └── .env.example               # Template konfigurasi environment
 ├── docs/
+│   ├── FlipPlay-Modul-6.postman_collection.json  # Koleksi pengujian REST API Postman
 │   └── screenshots/               # Dokumentasi screenshot antarmuka (.webp)
 ├── src/                           # Frontend (HTML, Tailwind CSS v4, Vanilla JS)
 │   ├── index.html                 # Homepage & katalog media
@@ -153,9 +154,12 @@ php artisan migrate
 php artisan storage:link
 ```
 
-### 4. Menyiapkan Akun Creator
+### 4. Panduan Akun Demo (User & Creator)
 
-Secara default, akun baru hasil registrasi memiliki role `user`. Untuk pengujian Creator Studio, daftarkan satu akun terlebih dahulu melalui halaman Register, lalu ubah kolom `role` akun tersebut menjadi `creator` melalui `php artisan tinker`:
+Aplikasi memisahkan pengujian untuk dua role utama, yaitu `user` dan `creator`. Repository ini tidak menyertakan kredensial pribadi sehingga akun demo disiapkan langsung pada lingkungan lokal:
+
+- **Akun User:** Daftarkan akun baru melalui halaman Register (`src/register.html`) atau endpoint `POST /api/register` menggunakan email lokal dan password minimal 8 karakter (misalnya `user@example.com`). Setiap akun hasil registrasi otomatis memiliki role `user`.
+- **Akun Creator:** Daftarkan satu akun terpisah melalui halaman Register (misalnya `creator@example.com`), lalu ubah kolom `role` akun tersebut menjadi `creator` melalui `php artisan tinker`:
 
 ```bash
 php artisan tinker
@@ -166,6 +170,8 @@ $user = App\Models\User::where('email', 'creator@example.com')->first();
 $user->role = 'creator';
 $user->save();
 ```
+
+> Gunakan kredensial lokal khusus pengujian dan jangan menyimpan password pribadi maupun token JWT aktif di dalam repository.
 
 ---
 
@@ -226,6 +232,43 @@ Seluruh endpoint berikut menggunakan prefix `/api` (didefinisikan di `backend-la
 | `DELETE`        | `/api/users/{user}/media/{medium}` | Menghapus media dari koleksi pengguna                                           | Authenticated (pemilik akun)      |
 
 > **Catatan Update dengan File Upload:** Pada request pembaruan media yang menyertakan `FormData` (file `thumbnail`), frontend menggunakan method spoofing `POST /api/media/{medium}` dengan field `_method=PUT`.
+
+---
+
+## Postman Collection
+
+Dokumentasi dan skenario pengujian seluruh REST API FlipPlay tersedia pada file collection berikut:
+
+- Collection: [`docs/FlipPlay-Modul-6.postman_collection.json`](./docs/FlipPlay-Modul-6.postman_collection.json)
+
+Collection disusun dalam 6 folder berurutan (`01 - Authentication`, `02 - Public Catalog`, `03 - Authorization & Validation`, `04 - Creator Studio`, `05 - User Collection`, dan `06 - Cleanup & Logout`) yang mencakup seluruh endpoint pada `backend-laravel/routes/api.php` beserta pengujian negatif (`401`, `403`, `422`).
+
+### Cara Import
+
+1. Pastikan MySQL dan server backend (`php artisan serve`) sudah berjalan.
+2. Buka aplikasi Postman, klik **Import**, lalu pilih file `docs/FlipPlay-Modul-6.postman_collection.json`.
+3. Buka tab **Variables** pada collection **FlipPlay - Modul 6 REST API**.
+
+### Konfigurasi Variabel
+
+| Variabel                                   | Pengisian                             | Keterangan                                                          |
+| ------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------- |
+| `base_url`                                 | Default (`http://127.0.0.1:8000/api`) | Alamat base URL API Laravel tanpa garis miring di akhir             |
+| `user_name`, `user_email`, `user_password` | Manual (lokal)                        | Kredensial akun demo `user` (password minimal 8 karakter)           |
+| `creator_email`, `creator_password`        | Manual (lokal)                        | Kredensial akun demo `creator` yang sudah disiapkan                 |
+| `search_keyword`                           | Opsional (`anime`)                    | Kata kunci untuk request pencarian katalog                          |
+| `user_token`, `user_id`                    | Otomatis                              | Diisi oleh script `Login User`, dihapus saat `Logout User`          |
+| `creator_token`, `creator_id`              | Otomatis                              | Diisi oleh script `Login Creator`, dihapus saat `Logout Creator`    |
+| `public_media_id`                          | Otomatis                              | Diisi dari item pertama response `Get All Media`                    |
+| `created_media_id`, `created_media_title`  | Otomatis                              | Diisi saat `Create Media`, dihapus saat `Delete Created Demo Media` |
+
+### Penggunaan Token JWT Otomatis
+
+- Jalankan **Register User** (jika akun user belum terdaftar), lalu jalankan **Login User** dan **Login Creator**.
+- Test script pada kedua request login secara otomatis menyimpan `access_token` dan `user.id` ke variabel `user_token`/`user_id` serta `creator_token`/`creator_id`.
+- Seluruh request terproteksi sudah dikonfigurasi menggunakan `Authorization: Bearer {{user_token}}` atau `Bearer {{creator_token}}`, serta memiliki _pre-request script_ yang melewati request bila variabel prasyarat belum terisi.
+- Untuk pengujian upload gambar pada request **Update Media & Upload Thumbnail (PUT via POST)** (atau field `thumbnail` pada **Create Media**), pilih file gambar lokal (`JPG`/`JPEG`/`PNG`/`WEBP`, maks. 2 MB) sebelum mengirim request.
+- Jalankan folder **06 - Cleanup & Logout** setelah pengujian untuk menghapus data media percobaan dan menginvalidasi token. Pastikan nilai password dan token tetap kosong sebelum melakukan export atau commit collection.
 
 ---
 

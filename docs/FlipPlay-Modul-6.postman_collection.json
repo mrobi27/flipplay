@@ -1,0 +1,1866 @@
+{
+  "info": {
+    "_postman_id": "5d1d9842-ed52-41c3-a435-08066208208f",
+    "name": "FlipPlay - Modul 6 REST API",
+    "description": "Collection pengujian FlipPlay (Laravel 12, JWT).\n\nPersiapan: jalankan MySQL dan php artisan serve. Isi user_email, user_password, creator_email, creator_password di Variables. Jika akun user belum ada, jalankan Register User; jika sudah ada, lewati request registrasi. Akun creator harus sudah dibuat dan role-nya diatur melalui proses lokal sesuai README.\n\nUrutan: Authentication → Public Catalog → Authorization & Validation → Creator Studio (Create, list, edit, upload) → User Collection → Cleanup & Logout. Pilih sendiri file JPG/PNG/WEBP maksimum 2 MB pada request Upload Thumbnail; file lokal tidak disertakan. Request detail memerlukan ID yang diperoleh dari katalog. Jangan jalankan seluruh collection tanpa memahami request yang menambah atau menghapus data. Gunakan database lokal/demo. Cleanup menghapus media percobaan yang dibuat dalam collection ini, bukan media yang sudah ada.\n\nSetelah pengujian, kosongkan password, token, dan nilai sesi sebelum export/commit. Jangan menyimpan kredensial pribadi dalam repository. Status endpoint tertentu dapat berbeda sesuai implementasi controller; periksa respons aktual.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string",
+      "description": "Alamat API Laravel, tanpa slash di akhir."
+    },
+    {
+      "key": "user_name",
+      "value": "Demo User",
+      "type": "string",
+      "description": "Nama untuk registrasi akun demo."
+    },
+    {
+      "key": "user_email",
+      "value": "",
+      "type": "string",
+      "description": "Isi email user demo, atau email baru untuk registrasi."
+    },
+    {
+      "key": "user_password",
+      "value": "",
+      "type": "string",
+      "description": "Isi password demo lokal, minimal 8 karakter. Jangan commit."
+    },
+    {
+      "key": "creator_email",
+      "value": "",
+      "type": "string",
+      "description": "Isi email akun creator yang sudah disiapkan."
+    },
+    {
+      "key": "creator_password",
+      "value": "",
+      "type": "string",
+      "description": "Isi password demo lokal. Jangan commit."
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string",
+      "description": "Diisi otomatis oleh Login User."
+    },
+    {
+      "key": "creator_token",
+      "value": "",
+      "type": "string",
+      "description": "Diisi otomatis oleh Login Creator."
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string",
+      "description": "Diisi otomatis oleh Login User."
+    },
+    {
+      "key": "creator_id",
+      "value": "",
+      "type": "string",
+      "description": "Diisi otomatis oleh Login Creator."
+    },
+    {
+      "key": "public_media_id",
+      "value": "",
+      "type": "string",
+      "description": "Diisi otomatis dari GET katalog jika ada data."
+    },
+    {
+      "key": "created_media_id",
+      "value": "",
+      "type": "string",
+      "description": "Hanya diisi otomatis dari hasil Create Media. Jangan isi ID data lama."
+    },
+    {
+      "key": "created_media_title",
+      "value": "",
+      "type": "string",
+      "description": "Disimpan dari request Create Media."
+    },
+    {
+      "key": "search_keyword",
+      "value": "anime",
+      "type": "string",
+      "description": "Ganti sesuai judul yang ingin dicari."
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Authentication",
+      "description": "Register dan login akun user/creator; JWT disimpan otomatis.",
+      "item": [
+        {
+          "name": "Register User (akun baru)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"user_name\", \"user_email\", \"user_password\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([201]); });",
+                  "if (pm.response.code === 201) { pm.test(\"Registrasi menghasilkan user\", () => pm.expect(pm.response.json().user.role).to.eql(\"user\")); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "description": "Jalankan hanya untuk email yang belum terdaftar. Role otomatis user.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{user_name}}\",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"user_email\", \"user_password\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"user_token\");",
+                  "pm.collectionVariables.unset(\"user_id\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.test(\"JWT tersedia dan role user\", function () {",
+                  "        pm.expect(data.access_token).to.be.a(\"string\").and.not.empty;",
+                  "        pm.expect(data.user.role).to.eql(\"user\");",
+                  "        pm.expect(data.user.id).to.exist;",
+                  "    });",
+                  "    if (data.access_token && data.user && data.user.role === \"user\") {",
+                  "        pm.collectionVariables.set(\"user_token\", data.access_token);",
+                  "        pm.collectionVariables.set(\"user_id\", String(data.user.id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get User Profile",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"user_token\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "if (pm.response.code === 200) { pm.test(\"Role user\", () => pm.expect(pm.response.json().user.role).to.eql(\"user\")); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Creator",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"creator_email\", \"creator_password\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"creator_token\");",
+                  "pm.collectionVariables.unset(\"creator_id\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    pm.test(\"JWT tersedia dan role creator\", function () {",
+                  "        pm.expect(data.access_token).to.be.a(\"string\").and.not.empty;",
+                  "        pm.expect(data.user.role).to.eql(\"creator\");",
+                  "        pm.expect(data.user.id).to.exist;",
+                  "    });",
+                  "    if (data.access_token && data.user && data.user.role === \"creator\") {",
+                  "        pm.collectionVariables.set(\"creator_token\", data.access_token);",
+                  "        pm.collectionVariables.set(\"creator_id\", String(data.user.id));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{creator_email}}\",\n  \"password\": \"{{creator_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Creator Profile",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"creator_token\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "if (pm.response.code === 200) { pm.test(\"Role creator\", () => pm.expect(pm.response.json().user.role).to.eql(\"creator\")); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Public Catalog",
+      "description": "Endpoint katalog tidak membutuhkan JWT.",
+      "item": [
+        {
+          "name": "Get All Media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.test(\"Data media berupa array\", () => pm.expect(data).to.be.an(\"array\"));",
+                  "    if (Array.isArray(data) && data.length && data[0].id != null) {",
+                  "        pm.collectionVariables.set(\"public_media_id\", String(data[0].id));",
+                  "    } else { pm.collectionVariables.unset(\"public_media_id\"); }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Media",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media?search={{search_keyword}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "{{search_keyword}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Media Detail",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"public_media_id\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media/{{public_media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media",
+                "{{public_media_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Authorization & Validation",
+      "description": "Skenario negatif yang aman: 401, 403, 422.",
+      "item": [
+        {
+          "name": "401 - Missing Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([401]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "401 - Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([401]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "invalid_token",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "401 - Wrong Login Credentials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([401]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Akun fiktif yang tidak digunakan untuk registrasi.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"invalid-demo@example.invalid\",\n  \"password\": \"invalid-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "422 - Empty Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([422]); });",
+                  "if (pm.response.code === 422) { pm.test(\"Kesalahan validasi per field\", () => pm.expect(pm.response.json().errors).to.be.an(\"object\")); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "422 - Empty Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([422]); });",
+                  "if (pm.response.code === 422) { pm.test(\"Kesalahan validasi per field\", () => pm.expect(pm.response.json().errors).to.be.an(\"object\")); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "register"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"email\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 - User Cannot Access Creator Studio",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"user_token\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([403]); });",
+                  "pm.test(\"Akses ditolak\", () => pm.expect(pm.response.code).to.eql(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creator/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creator",
+                "media"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "403 - User Cannot Create Media",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"user_token\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([403]); });",
+                  "pm.test(\"Akses ditolak\", () => pm.expect(pm.response.code).to.eql(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Forbidden Demo\",\n  \"type\": \"anime\",\n  \"genre\": \"Fantasy\",\n  \"rating\": 8,\n  \"episodes\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "422 - Invalid Media",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"creator_token\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([422]); });",
+                  "if (pm.response.code === 422) { pm.test(\"Kesalahan validasi per field\", () => pm.expect(pm.response.json().errors).to.be.an(\"object\")); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"type\": \"anime\",\n  \"genre\": \"\",\n  \"rating\": 11\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Creator Studio",
+      "description": "CRUD hanya pada data percobaan yang dibuat oleh request Create Media.",
+      "item": [
+        {
+          "name": "List Creator Media",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"creator_token\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "if (pm.response.code === 200) { pm.test(\"Data berupa array\", () => pm.expect(pm.response.json().data).to.be.an(\"array\")); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/creator/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "creator",
+                "media"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Media (FormData + optional thumbnail)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"creator_token\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}",
+                  "pm.collectionVariables.unset(\"created_media_id\");",
+                  "pm.collectionVariables.set(\"created_media_title\", \"FlipPlay Demo \" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([201, 200]); });",
+                  "if ([200,201].includes(pm.response.code)) {",
+                  "    const res = pm.response.json();",
+                  "    const media = res.data || res.media || res;",
+                  "    pm.test(\"ID media baru tersedia\", () => pm.expect(media.id).to.exist);",
+                  "    if (media.id != null) pm.collectionVariables.set(\"created_media_id\", String(media.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media"
+              ]
+            },
+            "description": "Untuk menyertakan poster saat create, aktifkan baris thumbnail lalu pilih file lokal. Jangan ulangi Create sebelum membersihkan media demo sebelumnya.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "{{created_media_title}}",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "anime",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Adventure, Fantasy",
+                  "type": "text"
+                },
+                {
+                  "key": "rating",
+                  "value": "8.5",
+                  "type": "text"
+                },
+                {
+                  "key": "episodes",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [],
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Created Media Detail",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"created_media_id\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media/{{created_media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media",
+                "{{created_media_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Media Rating (PATCH JSON)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"creator_token\", \"created_media_id\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media/{{created_media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media",
+                "{{created_media_id}}"
+              ]
+            },
+            "description": "Memperbarui media percobaan tanpa mengganti poster.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 9.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Media & Upload Thumbnail (PUT via POST)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"creator_token\", \"created_media_id\", \"created_media_title\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media/{{created_media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media",
+                "{{created_media_id}}"
+              ]
+            },
+            "description": "WAJIB pilih file lokal untuk field thumbnail sebelum Send (JPG/JPEG/PNG/WEBP maks. 2 MB). Postman membentuk multipart boundary. Tidak ada file yang disertakan dalam JSON.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "{{created_media_title}}",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "anime",
+                  "type": "text"
+                },
+                {
+                  "key": "genre",
+                  "value": "Adventure, Fantasy",
+                  "type": "text"
+                },
+                {
+                  "key": "rating",
+                  "value": "9.0",
+                  "type": "text"
+                },
+                {
+                  "key": "episodes",
+                  "value": "12",
+                  "type": "text"
+                },
+                {
+                  "key": "thumbnail",
+                  "type": "file",
+                  "src": [],
+                  "disabled": false
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Updated Media & Thumbnail",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"created_media_id\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });",
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    const media = res.data || res.media || res;",
+                  "    pm.test(\"Thumbnail berupa URL\", () => pm.expect(media.thumbnail).to.match(/^https?:\\/\\//));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media/{{created_media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media",
+                "{{created_media_id}}"
+              ]
+            },
+            "description": "Jalankan sesudah upload dan pastikan thumbnail URL publik bisa dibuka.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - User Collection",
+      "description": "Endpoint koleksi pribadi; uji menggunakan akun user dan media percobaan.",
+      "item": [
+        {
+          "name": "Get User Collection",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"user_token\", \"user_id\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/collection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "collection"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Demo Media to Collection",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"user_token\", \"user_id\", \"created_media_id\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/media/{{created_media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "media",
+                "{{created_media_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Demo Media from Collection",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"user_token\", \"user_id\", \"created_media_id\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/users/{{user_id}}/media/{{created_media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "users",
+                "{{user_id}}",
+                "media",
+                "{{created_media_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Cleanup & Logout",
+      "description": "Hapus hanya media demo dari alur Create dan invalidasi sesi.",
+      "item": [
+        {
+          "name": "Delete Created Demo Media",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"creator_token\", \"created_media_id\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });",
+                  "if ([200,204].includes(pm.response.code)) { pm.collectionVariables.unset(\"created_media_id\"); pm.collectionVariables.unset(\"created_media_title\"); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/media/{{created_media_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "media",
+                "{{created_media_id}}"
+              ]
+            },
+            "description": "Destruktif: jalankan hanya apabila media demo hasil Create masih ingin dihapus. Jangan mengganti created_media_id dengan ID konten lama.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout User",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"user_token\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });",
+                  "if ([200,204].includes(pm.response.code)) { pm.collectionVariables.unset(\"user_token\"); pm.collectionVariables.unset(\"user_id\"); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout Creator",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const missing = [\"creator_token\"].filter(key => !pm.variables.get(key));",
+                  "if (missing.length) {",
+                  "    console.warn(\"Isi variabel terlebih dahulu: \" + missing.join(\", \"));",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP status sesuai\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });",
+                  "if ([200,204].includes(pm.response.code)) { pm.collectionVariables.unset(\"creator_token\"); pm.collectionVariables.unset(\"creator_id\"); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{creator_token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
