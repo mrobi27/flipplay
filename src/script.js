@@ -4,9 +4,278 @@ const searchInput = document.getElementById("searchInput");
 const loading = document.getElementById("loading");
 const errorMessage = document.getElementById("errorMessage");
 
+const loginRequiredDialog = document.getElementById("loginRequiredDialog");
+const loginRequiredDescription = document.getElementById(
+  "loginRequiredDescription"
+);
+const cancelLoginDialogButton = document.getElementById(
+  "cancelLoginDialogButton"
+);
+
+const collectionToast = document.getElementById("collectionToast");
+const collectionToastMessage = document.getElementById(
+  "collectionToastMessage"
+);
+const dismissCollectionToast = document.getElementById(
+  "dismissCollectionToast"
+);
+
 let showData = [];
 let activeAura = "all";
 let activeType = "all";
+
+const collectedMediaIds = new Set();
+const pendingMediaIds = new Set();
+let collectionLoaded = false;
+let toastTimer = null;
+
+// Toast notification helper
+function hideToast() {
+  if (!collectionToast) return;
+
+  collectionToast.classList.add("hidden");
+  collectionToast.classList.remove("flex");
+}
+
+function showToast(message, variant = "success") {
+  if (!collectionToast || !collectionToastMessage) return;
+
+  if (toastTimer) {
+    clearTimeout(toastTimer);
+  }
+
+  collectionToastMessage.textContent = message;
+
+  collectionToast.classList.remove(
+    "hidden",
+    "border-emerald-500/30",
+    "bg-emerald-950/95",
+    "text-emerald-200",
+    "border-red-500/30",
+    "bg-red-950/95",
+    "text-red-200",
+    "border-brand/40",
+    "bg-surface-elevated",
+    "text-zinc-100"
+  );
+
+  if (variant === "error") {
+    collectionToast.classList.add(
+      "flex",
+      "border-red-500/30",
+      "bg-red-950/95",
+      "text-red-200"
+    );
+  } else if (variant === "info") {
+    collectionToast.classList.add(
+      "flex",
+      "border-brand/40",
+      "bg-surface-elevated",
+      "text-zinc-100"
+    );
+  } else {
+    collectionToast.classList.add(
+      "flex",
+      "border-emerald-500/30",
+      "bg-emerald-950/95",
+      "text-emerald-200"
+    );
+  }
+
+  toastTimer = setTimeout(hideToast, 3500);
+}
+
+if (dismissCollectionToast) {
+  dismissCollectionToast.addEventListener("click", hideToast);
+}
+
+// Login required dialog for guests
+function openLoginRequiredDialog(title) {
+  if (
+    !loginRequiredDialog ||
+    typeof loginRequiredDialog.showModal !== "function"
+  ) {
+    window.location.href = "./login.html";
+    return;
+  }
+
+  if (loginRequiredDescription) {
+    loginRequiredDescription.textContent = title
+      ? `Sign in to add "${title}" to your personal collection.`
+      : "Sign in to save titles to your personal collection.";
+  }
+
+  if (!loginRequiredDialog.open) {
+    loginRequiredDialog.showModal();
+  }
+}
+
+if (cancelLoginDialogButton && loginRequiredDialog) {
+  cancelLoginDialogButton.addEventListener("click", () => {
+    loginRequiredDialog.close();
+  });
+
+  loginRequiredDialog.addEventListener("click", (event) => {
+    if (event.target === loginRequiredDialog) {
+      loginRequiredDialog.close();
+    }
+  });
+}
+
+// Resolve authenticated user ID safely
+async function resolveUserId() {
+  const cachedUser = getUser();
+  if (cachedUser?.id) {
+    return cachedUser.id;
+  }
+
+  const data = await apiFetch("/me");
+  if (data?.user?.id) {
+    localStorage.setItem("user", JSON.stringify(data.user));
+    return data.user.id;
+  }
+
+  return null;
+}
+
+// Load authenticated user's existing collection once
+async function loadUserCollection() {
+  if (!isLoggedIn() || collectionLoaded) {
+    return;
+  }
+
+  try {
+    const userId = await resolveUserId();
+    if (!userId) return;
+
+    const response = await apiFetch(`/users/${userId}/collection`);
+    const items = response?.data?.media || [];
+
+    collectedMediaIds.clear();
+    items.forEach((item) => {
+      if (item?.id != null) {
+        collectedMediaIds.add(Number(item.id));
+      }
+    });
+
+    collectionLoaded = true;
+  } catch (error) {
+    if (error.status !== 401) {
+      console.error("Failed to load user collection:", error);
+    }
+  }
+}
+
+// Update button appearance based on state
+function applyCollectionButtonState(button, mediaId) {
+  const id = Number(mediaId);
+  const isCollected = collectedMediaIds.has(id);
+  const isPending = pendingMediaIds.has(id);
+
+  button.className =
+    "collection-btn mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed";
+
+  if (isPending) {
+    button.disabled = true;
+    button.classList.add(
+      "border",
+      "border-white/10",
+      "bg-surface",
+      "text-zinc-400",
+      "opacity-75"
+    );
+    button.innerHTML = `
+      <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/20 border-t-brand-light" aria-hidden="true"></span>
+      <span>Adding...</span>
+    `;
+    return;
+  }
+
+  if (isCollected) {
+    button.disabled = true;
+    button.setAttribute("aria-pressed", "true");
+    button.classList.add(
+      "border",
+      "border-brand/35",
+      "bg-brand/15",
+      "text-brand-light"
+    );
+    button.innerHTML = `
+      <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="m4.5 10.5 3.5 3.5 7.5-8" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <span>In Collection</span>
+    `;
+    return;
+  }
+
+  button.disabled = false;
+  button.setAttribute("aria-pressed", "false");
+  button.classList.add(
+    "border",
+    "border-white/10",
+    "bg-surface",
+    "text-zinc-200",
+    "hover:border-brand-light/50",
+    "hover:bg-brand/15",
+    "hover:text-white"
+  );
+  button.innerHTML = `
+    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <path d="M10 4.5v11M4.5 10h11" stroke-linecap="round"></path>
+    </svg>
+    <span>Add to Collection</span>
+  `;
+}
+
+// Handle Add to Collection action
+async function handleAddToCollection(item, button) {
+  const mediaId = Number(item.id);
+
+  if (!isLoggedIn()) {
+    openLoginRequiredDialog(item.title);
+    return;
+  }
+
+  if (collectedMediaIds.has(mediaId) || pendingMediaIds.has(mediaId)) {
+    return;
+  }
+
+  pendingMediaIds.add(mediaId);
+  applyCollectionButtonState(button, mediaId);
+
+  try {
+    const userId = await resolveUserId();
+
+    if (!userId) {
+      openLoginRequiredDialog(item.title);
+      return;
+    }
+
+    await apiFetch(`/users/${userId}/media/${mediaId}`, {
+      method: "POST"
+    });
+
+    collectedMediaIds.add(mediaId);
+    showToast(`Added "${item.title}" to your collection.`, "success");
+  } catch (error) {
+    if (error.status === 422) {
+      collectedMediaIds.add(mediaId);
+      showToast(`"${item.title}" is already in your collection.`, "info");
+    } else if (error.status !== 401) {
+      showToast(
+        error.message || "Failed to add media to collection.",
+        "error"
+      );
+    }
+  } finally {
+    pendingMediaIds.delete(mediaId);
+    const activeButton = contentCard.querySelector(
+      `.collection-btn[data-media-id="${mediaId}"]`
+    );
+    applyCollectionButtonState(activeButton || button, mediaId);
+  }
+}
 
 // Fetch media catalog from Laravel REST API
 async function fetchData(type) {
@@ -61,13 +330,17 @@ async function loadData() {
   showData = [];
 
   try {
-    showData = await fetchData(activeType);
+    const [mediaList] = await Promise.all([
+      fetchData(activeType),
+      loadUserCollection()
+    ]);
+
+    showData = mediaList;
     renderShows();
   } catch (error) {
     console.error(error);
 
-    errorMessage.textContent =
-      error.message || "Failed to load catalog.";
+    errorMessage.textContent = error.message || "Failed to load catalog.";
 
     errorMessage.classList.remove("hidden");
   } finally {
@@ -117,6 +390,7 @@ function renderShows() {
           <span class="media-genre line-clamp-1"></span>
           <span class="media-meta shrink-0 tabular-nums text-zinc-500"></span>
         </div>
+        <button type="button" class="collection-btn"></button>
       </div>
     `;
 
@@ -133,6 +407,14 @@ function renderShows() {
     } else {
       metaEl.classList.add("hidden");
     }
+
+    // Add to Collection button
+    const collectionBtn = card.querySelector(".collection-btn");
+    collectionBtn.dataset.mediaId = String(item.id);
+    applyCollectionButtonState(collectionBtn, item.id);
+    collectionBtn.addEventListener("click", () => {
+      handleAddToCollection(item, collectionBtn);
+    });
 
     // Poster thumbnail handling
     const imageContainer = card.querySelector(".media-image");
